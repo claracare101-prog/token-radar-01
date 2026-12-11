@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">TOKEN RADAR &middot; DEFI LLAMA SNAPSHOT <span id="asof"></span></p>
+    <h1>Which pre-token protocol is worth farming next?</h1>
+    <p class="lede">Every protocol DefiLlama tracks that <strong>records no token yet</strong>, ranked by what its
+      launch would be worth &mdash; priced off the tokens that already trade. Click any row for the
+      model behind its number and the steps to farm it.</p>
+    <dl class="stats" id="stats"></dl>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" id="tabs" aria-label="Views">
+    <button type="button" data-view="board" class="on">Board</button>
+    <button type="button" data-view="live">Live tokens &mdash; the comparables</button>
+    <button type="button" data-view="method">How the number is made</button>
+  </nav>
+
+  <section id="view-board" class="view">
+    <form class="controls" id="controls" onsubmit="return false">
+      <label>Search <input type="search" id="q" placeholder="Protocol name or slug&hellip;" autocomplete="off"></label>
+      <label>Category
+        <select id="cat"><option value="">All categories</option></select>
+      </label>
+      <label>Chain
+        <select id="chain"><option value="">All chains</option></select>
+      </label>
+      <label>Sort
+        <select id="sort">
+          <option value="value">Implied value</option>
+          <option value="tvl">TVL</option>
+          <option value="growth">7-day growth</option>
+          <option value="age">Age without a token</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="watchonly"> Watchlist only</label>
+      <span class="seg" role="group" aria-label="Token status">
+        <button type="button" id="modePre" class="on">Pre-token board</button>
+        <button type="button" id="modeLive">Live tokens</button>
+      </span>
+      <p class="count" id="count" aria-live="polite"></p>
+    </form>
+    <div class="tablewrap">
+      <table id="board">
+        <thead id="boardHead"><tr>
+          <th>#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+          <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+          <th class="num">Implied value</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="hint">Rows are the snapshot&rsquo;s own record: a protocol &ldquo;records no token&rdquo; when DefiLlama
+      carries no market cap, CoinGecko id or symbol for it. That is the record, not proof it has none.
+      Switch to <strong>Live tokens</strong> to see the protocols that already trade &mdash; the market&rsquo;s own
+      values, and the comparables that price this board.</p>
+  </section>
+
+  <section id="view-detail" class="view" hidden>
+    <p><button type="button" class="back" id="back">&larr; Back to the board</button></p>
+    <article id="detail"></article>
+  </section>
+
+  <section id="view-live" class="view" hidden>
+    <h2>Live tokens: what the market already pays</h2>
+    <p>These protocols already trade, so the board shows the market&rsquo;s own value for them &mdash; never a
+      model&rsquo;s. Their market-cap-to-TVL ratios are the comparables that price the pre-token board:
+      each category&rsquo;s multiple is the median of its live names.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap / TVL</th></tr></thead>
+        <tbody id="liveRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-method" class="view" hidden>
+    <h2>How the number is made</h2>
+    <p class="formula">implied value = TVL &times; category multiple &times; growth multiplier &times; maturity multiplier</p>
+    <ul class="rules">
+      <li><strong>Category multiple.</strong> The median market-cap-to-TVL of the live-token protocols in the
+        same category (at least 3 of them), clamped to 0.02&ndash;1.5. A category with too few live names uses the
+        overall median. No protocol name is ever special-cased.</li>
+      <li><strong>Growth multiplier.</strong> 1 + (7-day TVL change, clamped to &minus;60%..+120%) &divide; 100 &times; 0.5.</li>
+      <li><strong>Maturity multiplier.</strong> 0.6 + min(age in days, 1095) &divide; 1095 &times; 0.4. A protocol
+        that has run longer with no token counts for more; unknown listing date counts as 365 days.</li>
+      <li><strong>The board.</strong> Every rankable pre-token protocol: the 40 on the snapshot&rsquo;s watchlist
+        plus every other pre-token protocol that passes the same rule &mdash; not an exchange, not a versioned
+        pool, and not a wrapped, staked or bridged product of a token that already trades.</li>
+      <li><strong>Farm plans.</strong> Six steps per protocol, derived from its own record &mdash; category,
+        chains, TVL and age &mdash; each with what it costs and how long it takes.</li>
+    </ul>
+    <h3>Category multiples used</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Category</th><th class="num">Live comparables</th><th class="num">Median mcap / TVL</th><th class="num">Multiple used</th></tr></thead>
+        <tbody id="multRows"></tbody>
+      </table>
+    </div>
+    <p class="hint">Source: DefiLlama public API, snapshot as of <span id="asof2"></span>. Implied values are this
+      radar&rsquo;s own claim, never a promise that a token will be issued or what it will be worth.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Token Radar &middot; model <span id="modelver"></span> &middot; data: DefiLlama snapshot, no live network.
+  Built by a program that re-derives this whole page from the sealed snapshot.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
